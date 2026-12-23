@@ -328,6 +328,23 @@ print("4 回そろうまで待つ", count(wave, 4), "回")
 # 第6章　真空管
 # ============================================================
 
+# 使うもの：第1章の add、to_bits、show
+
+def tube_nor(*inputs):
+    """電圧（高い 1.0、低い 0.2）を受け取り、返す"""
+    flows = max(inputs) >= 0.5
+    return 0.2 if flows else 1.0
+
+
+xs = [1.0 if b else 0.2 for b in to_bits(5)]
+ys = [1.0 if b else 0.2 for b in to_bits(3)]
+writes, carries = add(tube_nor, xs, ys, 0.2)
+sent = [int(v >= 0.5) for v in carries]
+answer = [int(v >= 0.5) for v in writes]
+print("繰り上がり", show(sent))
+print("答え      ", show(answer))
+
+
 def pulse(ring):
     """合図一つで、1 の場所を隣へ移す"""
     carry = ring[9]          # 9 から 0 へ戻るなら 1
@@ -393,7 +410,7 @@ def chain(v, stages):
 
 for start in (0.05, 0.30, 0.45):
     seen = chain(start, 6)
-    print("  ".join(f"{v:.2f}" for v in seen))
+    print(" ".join(f"{v:.2f}" for v in seen))
 
 
 # 使うもの：7.3 節の chain
