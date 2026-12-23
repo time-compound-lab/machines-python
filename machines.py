@@ -20,7 +20,8 @@ def full_adder(nor, a, b, c):
     n1 = nor(a, b)
     n2 = nor(a, n1)
     n3 = nor(b, n1)
-    n4 = nor(n2, n3)       # a と b が同じなら 1
+    # n4 は、a と b が同じなら 1
+    n4 = nor(n2, n3)
     n5 = nor(n4, c)
     n6 = nor(n4, n5)
     n7 = nor(c, n5)
@@ -61,8 +62,8 @@ def show(bits):
 
 
 writes, carries = add(nor, to_bits(5), to_bits(3), 0)
-print("答え    ", show(writes))
-print("繰り上がり", show(carries))
+print(show(writes), "答え")
+print(show(carries), "繰り上がり")
 
 
 # 使うもの：1.3 節の nor
@@ -73,7 +74,8 @@ class Memory:
 
     def step(self, to1, to0):
         """to1 が来たら 1、to0 が来たら 0 を覚える"""
-        for _ in range(3):           # 落ち着くまで回す
+        # 落ち着くまで回す
+        for _ in range(3):
             self.q = self.nor(to0, self.other)
             self.other = self.nor(to1, self.q)
         return self.q
@@ -82,10 +84,10 @@ class Memory:
 # 使うもの：すぐ上の Memory
 
 m = Memory(nor)
-print("1 を入れる ", m.step(1, 0))
-print("何もしない ", m.step(0, 0))
-print("0 を入れる ", m.step(0, 1))
-print("何もしない ", m.step(0, 0))
+print("答え", m.step(1, 0), "（1 を入れる）")
+print("答え", m.step(0, 0), "（何もしない）")
+print("答え", m.step(0, 1), "（0 を入れる）")
+print("答え", m.step(0, 0), "（何もしない）")
 
 
 # ============================================================
@@ -101,17 +103,19 @@ def turn(wheels, place, base):
         wheels[place] += 1
         if wheels[place] < base:
             break
-        wheels[place] = 0        # 一周して隣を蹴る
+        # 一周して隣を蹴る
+        wheels[place] = 0
         kicks += 1
         place += 1
     return kicks
 
 
 wheels = to_bits(5)
-print("はじめ      ", show(wheels))
-for place in (0, 1):             # 3 は 2 と 1
+print(show(wheels), "はじめ")
+# 3 は 2 と 1
+for place in (0, 1):
     kicks = turn(wheels, place, base=2)
-    print(f"{2 ** place} の桁を回す", show(wheels),
+    print(show(wheels), f"（{2 ** place} の桁を回す）",
           f"蹴った回数 {kicks}")
 
 
@@ -128,7 +132,8 @@ def foresee(xs, ys, base=10):
     come = [0]
     for s in sums:
         if s == base - 1:
-            come.append(come[-1])     # 来たものを送る
+            # 来たものを送る
+            come.append(come[-1])
         else:
             come.append(int(s >= base))
     return [(s + c) % base
@@ -136,7 +141,7 @@ def foresee(xs, ys, base=10):
 
 
 print(show(foresee([9, 9, 9, 0], [1, 0, 0, 0])))
-print("順に送る  :", [9 + n for n in (5, 20, 50)])
+print("順番に送る:", [9 + n for n in (5, 20, 50)])
 print("先回りする:", [9 + 1 for n in (5, 20, 50)])
 
 
@@ -171,7 +176,8 @@ def flodac_add(xs, ys):
         while i < len(acc):
             acc[i] ^= 1
             if acc[i] == 1:
-                break              # 1 になったら止まる
+                # 1 になったら止まる
+                break
             i += 1
     print("二段目", show(acc))
     return acc
@@ -193,17 +199,19 @@ def drop(flips, place):
         path.append(2 ** place)
         if flips[place] == 0:
             flips[place] = 1
-            break                  # 外へ抜ける
+            # 外へ抜ける
+            break
         flips[place] = 0
-        place += 1                 # 次の桁へ進む
+        # 次の桁へ進む
+        place += 1
     return path
 
 
 flips = to_bits(5)
-print("はじめ", show(flips))
+print(show(flips), "はじめ")
 for place in (0, 1):
     path = drop(flips, place)
-    print(f"{2 ** place} の桁へ", show(flips),
+    print(show(flips), f"（{2 ** place} の桁へ）",
           "通った桁", path)
 
 
@@ -231,20 +239,23 @@ for i, (v, t) in enumerate(writes, 1):
 
 def carry_line(xs, ys):
     """各桁に右から届く繰り上がりを、接点の道だけで決める"""
-    line = [0]             # 1 桁目に届くものは無い
+    # 1 桁目に届くものは無い
+    line = [0]
     for a, b in zip(xs, ys):
         if a == b:
-            line.append(a)         # 1 なら電源
+            # 1 なら電源
+            line.append(a)
         else:
-            line.append(line[-1])  # そのまま通す
+            # そのまま通す
+            line.append(line[-1])
     return line
 
 
 xs, ys = to_bits(5), to_bits(3)
 line = carry_line(xs, ys)
-print("届いた繰り上がり", show(line[:4]))
+print(show(line[:4]), "届いた繰り上がり")
 total = [a ^ b ^ c for a, b, c in zip(xs, ys, line)]
-print("答え      ", show(total))
+print(show(total), "答え")
 
 
 class Relay:
@@ -257,12 +268,13 @@ class Relay:
             self.closed = 1
         elif volt <= self.off:
             self.closed = 0
-        return self.closed       # あいだなら、前のまま
+        # あいだなら、前のまま
+        return self.closed
 
 
 r = Relay()
 for volt in (0.0, 0.5, 1.0, 0.5, 0.0):
-    print(f"電圧 {volt:.0%} -> {r.step(volt)}")
+    print(f"電圧 {volt:>4.0%} -> {r.step(volt)}")
 
 
 import math
@@ -341,15 +353,15 @@ ys = [1.0 if b else 0.2 for b in to_bits(3)]
 writes, carries = add(tube_nor, xs, ys, 0.2)
 sent = [int(v >= 0.5) for v in carries]
 answer = [int(v >= 0.5) for v in writes]
-print("繰り上がり", show(sent))
-print("答え      ", show(answer))
+print(show(sent), "繰り上がり")
+print(show(answer), "答え")
 
 
 def pulse(ring):
     """合図一つで、1 の場所を隣へ移す"""
-    carry = ring[9]          # 9 から 0 へ戻るなら 1
+    # 9 から 0 へ戻るなら 1
+    carry = ring[9]
     return [ring[9]] + ring[:9], carry
-
 
 ring = [0] * 10
 ring[5] = 1
@@ -381,9 +393,12 @@ for count in (1, 100, 2000, 18000):
 # 使うもの：第1章の add、to_bits、show
 
 def cmos_nor(a, b):
-    up = (a == 0) and (b == 0)      # p 型 2 個を縦に
-    down = (a == 1) or (b == 1)     # n 型 2 個を横に
-    assert up != down               # どちらか一方だけ
+    # p 型 2 個を縦に
+    up = (a == 0) and (b == 0)
+    # n 型 2 個を横に
+    down = (a == 1) or (b == 1)
+    # どちらか一方だけ
+    assert up != down
     return 1 if up else 0
 
 
@@ -484,13 +499,14 @@ rng = random.Random(1)
 for restore in (False, True):
     ok = sum(send(50, restore, rng)
              for _ in range(1000))
-    name = "寄せ直す  " if restore else "そのまま渡す"
+    name = "毎回寄せ直す" if restore else "そのまま渡す"
     print(name, f"1000 回のうち {ok} 回届いた")
 
 
 def shared_voltage(count):
     """リレーを count 個同時につないだときの電圧の割合"""
-    relays = 20 / count              # 並べると抵抗は減る
+    # 並べると抵抗は減る
+    relays = 20 / count
     return relays / (relays + 1)
 
 
@@ -525,8 +541,10 @@ for _ in range(3):
 
 # 使うもの：第1章の add、to_bits、show
 
-ONE = lambda a: lambda b: a       # 一つ目を選ぶ
-ZERO = lambda a: lambda b: b      # 二つ目を選ぶ
+# 一つ目を選ぶ
+ONE = lambda a: lambda b: a
+# 二つ目を選ぶ
+ZERO = lambda a: lambda b: b
 
 
 def pure_nor(p, q):
